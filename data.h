@@ -42,8 +42,17 @@ void clearTree(TreeNode* root);
 void addBook(Catalog* catalog);
 void editBook(Catalog* catalog);
 void searchBooks(Catalog* catalog);
+void showTree(TreeNode* root);
+
+
+// Новые функции
+TreeNode* deleteBookRecursive(TreeNode* root, const char* title, bool* deleted);
+TreeNode* findMin(TreeNode* node);
+TreeNode* findMax(TreeNode* node);
+int getTreeHeight(TreeNode* node);
 void saveCatalogToFile(Catalog* catalog, const char* filename);
 void loadCatalogFromFile(Catalog* catalog, const char* filename);
-void showTree(TreeNode* root);
+void saveTreeToFile(TreeNode* node, FILE* file);
+void freeTree(TreeNode* node);
 
 #endif // DATA_H

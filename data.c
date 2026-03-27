@@ -1,4 +1,6 @@
+
 #include "data.h"
+
 
 // Инициализация каталога
 void initCatalog(Catalog* catalog) {
@@ -15,40 +17,37 @@ TreeNode* createNode(Book book) {
     return newNode;
 }
 
+
 // Вставка книги в BST (рекурсивно)
 TreeNode* insertBookRecursive(TreeNode* root, Book book) {
 
-    // БАЗОВЫЙ СЛУЧАЙ РЕКУРСИИ:
-    // если дошли до пустого места , то создаем новый узел
+    // БАЗОВЫЙ СЛУЧАЙ: если место пустое — создаем узел
     if (root == NULL) {
         return createNode(book);
     }
 
-    // сравниваем названия книг
+    // сравнение названий книг
     int cmp = strcmp(book.title, root->data.title);
 
     if (cmp < 0) {
-        // если новая книга "меньше" , то идем в левое поддерево
-        // РЕКУРСИЯ: вызываем ту же функцию для левого поддерева
+        // РЕКУРСИЯ: идем в левое поддерево
         root->left = insertBookRecursive(root->left, book);
     } else if (cmp > 0) {
-        // если больше , то идем в правое поддерево
-        // РЕКУРСИЯ: вызываем ту же функцию для правого поддерева
+        // РЕКУРСИЯ: идем в правое поддерево
         root->right = insertBookRecursive(root->right, book);
     }
 
-    // возвращаем текущий узел (важно для связывания дерева)
     return root;
 }
 
-// Вставка книги в каталог (обертка)
+// Обертка
 void insertBook(Catalog* catalog, Book book) {
     catalog->root = insertBookRecursive(catalog->root, book);
     catalog->size++;
 }
 
 
-// Добавление книги (ввод с клавиатуры)
+// Добавление книги
 void addBook(Catalog* catalog) {
     Book newBook;
 
@@ -77,13 +76,11 @@ void addBook(Catalog* catalog) {
 }
 
 
-// ---------------- ОБХОДЫ ДЕРЕВА ----------------
-
-// Прямой обход (NLR: Node → Left → Right)
+// Прямой обход (NLR)
 void preorderTraversal(TreeNode* root) {
-    if (root == NULL) return; // базовый случай
+    if (root == NULL) return;
 
-    // сначала обрабатываем текущий узел
+    // сначала текущий узел
     printf("%s | %s | %d | %s | %d страниц\n",
            root->data.title,
            root->data.author,
@@ -91,22 +88,19 @@ void preorderTraversal(TreeNode* root) {
            root->data.genre,
            root->data.pages);
 
-    // РЕКУРСИЯ: идем влево
+    // РЕКУРСИЯ: левое и правое поддерево
     preorderTraversal(root->left);
-
-    // РЕКУРСИЯ: идем вправо
     preorderTraversal(root->right);
 }
 
-// Центрированный обход (LNR: Left → Node → Right)
-// дает отсортированный список (для BST)
+// Центрированный обход (LNR)
 void inorderTraversal(TreeNode* root) {
     if (root == NULL) return;
 
-    // РЕКУРСИЯ: сначала левое поддерево
+    // левое поддерево
     inorderTraversal(root->left);
 
-    // затем текущий узел
+    // текущий узел
     printf("%s | %s | %d | %s | %d страниц\n",
            root->data.title,
            root->data.author,
@@ -114,21 +108,17 @@ void inorderTraversal(TreeNode* root) {
            root->data.genre,
            root->data.pages);
 
-    // РЕКУРСИЯ: потом правое поддерево
+    // правое поддерево
     inorderTraversal(root->right);
 }
 
-// Обратный обход (LRN: Left → Right → Node)
+// Обратный обход (LRN)
 void postorderTraversal(TreeNode* root) {
     if (root == NULL) return;
 
-    // РЕКУРСИЯ: левое поддерево
     postorderTraversal(root->left);
-
-    // РЕКУРСИЯ: правое поддерево
     postorderTraversal(root->right);
 
-    // в конце обрабатываем текущий узел
     printf("%s | %s | %d | %s | %d страниц\n",
            root->data.title,
            root->data.author,
@@ -137,8 +127,7 @@ void postorderTraversal(TreeNode* root) {
            root->data.pages);
 }
 
-
-// Обход в ширину (BFS без рекурсии)
+// Обход в ширину (BFS)
 void bfsTraversal(TreeNode* root) {
     if (root == NULL) return;
 
@@ -157,44 +146,26 @@ void bfsTraversal(TreeNode* root) {
                current->data.genre,
                current->data.pages);
 
-        if (current->left != NULL) queue[rear++] = current->left;
-        if (current->right != NULL) queue[rear++] = current->right;
+        if (current->left) queue[rear++] = current->left;
+        if (current->right) queue[rear++] = current->right;
     }
 }
 
 
-// Поиск книги (рекурсивный)
+// Рекурсивный поиск
 TreeNode* searchBook(TreeNode* root, const char* title) {
 
-    // БАЗОВЫЙ СЛУЧАЙ:
-    // либо не нашли (NULL), либо нашли совпадение
-    if (root == NULL || strcmp(root->data.title, title) == 0) {
+    // базовый случай
+    if (root == NULL || strcmp(root->data.title, title) == 0)
         return root;
-    }
 
-    if (strcmp(title, root->data.title) < 0) {
-        // РЕКУРСИЯ: ищем в левом поддереве
+    if (strcmp(title, root->data.title) < 0)
         return searchBook(root->left, title);
-    } else {
-        // РЕКУРСИЯ: ищем в правом поддереве
+    else
         return searchBook(root->right, title);
-    }
 }
 
-// Очистка дерева (рекурсивно освобождаем память)
-void clearTree(TreeNode* root) {
-    if (root == NULL) return;
-
-    // РЕКУРСИЯ: сначала удаляем потомков
-    clearTree(root->left);
-    clearTree(root->right);
-
-    // затем удаляем текущий узел
-    free(root);
-}
-
-
-// Поиск книг (обертка)
+// Обертка
 void searchBooks(Catalog* catalog) {
     char title[100];
 
@@ -208,33 +179,30 @@ void searchBooks(Catalog* catalog) {
         printf("\n--- Книга найдена ---\n");
         printf("Название: %s\n", result->data.title);
         printf("Автор: %s\n", result->data.author);
-        printf("Год издания: %d\n", result->data.year);
+        printf("Год: %d\n", result->data.year);
         printf("Жанр: %s\n", result->data.genre);
-        printf("Количество страниц: %d\n", result->data.pages);
+        printf("Страниц: %d\n", result->data.pages);
     } else {
         printf("Книга не найдена.\n");
     }
 }
 
 
-// Вспомогательная функция для печати дерева (рекурсивная)
+// Печать структуры дерева
 void printTree(TreeNode* root, int space) {
     if (root == NULL) return;
 
-    space += 5; // увеличиваем отступ
+    space += 5;
 
-    // РЕКУРСИЯ: сначала печатаем правое поддерево
+    // сначала правое поддерево
     printTree(root->right, space);
 
     printf("\n");
-    for (int i = 5; i < space; i++) {
-        printf(" ");
-    }
+    for (int i = 5; i < space; i++) printf(" ");
 
-    // печатаем текущий узел
     printf("%s\n", root->data.title);
 
-    // РЕКУРСИЯ: затем левое поддерево
+    // затем левое
     printTree(root->left, space);
 }
 
@@ -243,4 +211,152 @@ void showTree(TreeNode* root) {
     printf("\n--- Структура дерева ---\n");
     printTree(root, 0);
     printf("\n");
+}
+
+
+// Поиск минимального элемента в дереве (самый левый узел)
+// Идея: в бинарном дереве поиска все меньшие значения находятся слева,
+// поэтому идем по левым указателям до конца
+TreeNode* findMin(TreeNode* node) {
+    while (node && node->left != NULL)
+        node = node->left; // двигаемся влево, пока есть потомок
+    return node; // возвращаем самый левый узел
+}
+
+// Поиск максимального элемента (самый правый узел)
+// Аналогично минимуму, но идем вправо, т.к. там находятся большие значения
+TreeNode* findMax(TreeNode* node) {
+    while (node && node->right != NULL)
+        node = node->right; // двигаемся вправо до конца
+    return node; // возвращаем самый правый узел
+}
+
+// Вычисление высоты дерева
+// Высота = максимальная глубина (количество уровней)
+int getTreeHeight(TreeNode* node) {
+    if (node == NULL) return 0; // пустое дерево имеет высоту 0
+
+    // рекурсивно находим высоту левого и правого поддеревьев
+    int left = getTreeHeight(node->left);
+    int right = getTreeHeight(node->right);
+
+    // берем максимальную из двух и добавляем 1 (текущий уровень)
+    return (left > right ? left : right) + 1;
+}
+
+// Рекурсивное удаление узла из бинарного дерева поиска
+// Рассматриваются 3 случая: лист, один ребенок, два ребенка
+TreeNode* deleteBookRecursive(TreeNode* root, const char* title, bool* deleted) {
+    if (root == NULL) return NULL; // если дерево пустое или элемент не найден
+
+    // сравниваем название книги с текущим узлом
+    int cmp = strcmp(title, root->data.title);
+
+    if (cmp < 0)
+        // если искомый элемент меньше — идем в левое поддерево
+        root->left = deleteBookRecursive(root->left, title, deleted);
+    else if (cmp > 0)
+        // если больше — идем в правое поддерево
+        root->right = deleteBookRecursive(root->right, title, deleted);
+    else {
+        // нашли узел, который нужно удалить
+        *deleted = true;
+
+        // СЛУЧАЙ 1 и 2: нет детей или есть только один ребенок
+        if (root->left == NULL) {
+            TreeNode* temp = root->right; // сохраняем правого ребенка
+            free(root); // удаляем текущий узел
+            return temp; // возвращаем ребенка на место удаленного
+        }
+        else if (root->right == NULL) {
+            TreeNode* temp = root->left; // сохраняем левого ребенка
+            free(root);
+            return temp;
+        }
+
+        // СЛУЧАЙ 3: два ребенка
+        // находим минимальный элемент в правом поддереве (замену)
+        TreeNode* temp = findMin(root->right);
+
+        // копируем данные найденного узла в текущий
+        root->data = temp->data;
+
+        // удаляем дубликат из правого поддерева
+        root->right = deleteBookRecursive(root->right, temp->data.title, deleted);
+    }
+    return root; // возвращаем (возможно обновленный) корень
+}
+
+// Очистка дерева
+void clearTree(TreeNode* root) {
+    if (root == NULL) return;
+
+    clearTree(root->left);
+    clearTree(root->right);
+    free(root);
+}
+
+// Полное освобождение памяти
+void freeTree(TreeNode* root) {
+    clearTree(root);
+}
+
+
+// Сохранение дерева (рекурсивно)
+void saveTreeToFile(TreeNode* node, FILE* file) {
+    if (node == NULL) return;
+
+    fprintf(file, "%s|%s|%d|%s|%d\n",
+        node->data.title,
+        node->data.author,
+        node->data.year,
+        node->data.genre,
+        node->data.pages);
+
+    saveTreeToFile(node->left, file);
+    saveTreeToFile(node->right, file);
+}
+
+// Сохранение каталога
+void saveCatalogToFile(Catalog* catalog, const char* filename) {
+    FILE* file = fopen(filename, "w");
+
+    if (file == NULL) {
+        printf("Ошибка открытия файла!\n");
+        return;
+    }
+
+    saveTreeToFile(catalog->root, file);
+    fclose(file);
+}
+
+// Загрузка каталога
+void loadCatalogFromFile(Catalog* catalog, const char* filename) {
+    FILE* file = fopen(filename, "r");
+
+    if (file == NULL) {
+        printf("Файл не найден.\n");
+        return;
+    }
+
+    // очищаем старое дерево
+    freeTree(catalog->root);
+    catalog->root = NULL;
+    catalog->size = 0;
+
+    char line[512];
+
+    while (fgets(line, sizeof(line), file)) {
+        Book temp;
+
+        if (sscanf(line, "%[^|]|%[^|]|%d|%[^|]|%d",
+            temp.title, temp.author, &temp.year,
+            temp.genre, &temp.pages) == 5) {
+
+            insertBook(catalog, temp);
+        }
+    }
+
+    fclose(file);
+    printf("Загружено книг: %d\n", catalog->size);
 }
